@@ -1,0 +1,9 @@
+node_modules/
+dist/
+/images/
+Ritika_Magazine_Pages_in_order.pdf
+Ritika_22_Reasons_Cards_A4.pdf
+.env
+.env.*
+!.env.example
+npm-debug.log*
