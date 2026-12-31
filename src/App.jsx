@@ -465,30 +465,34 @@ function Letter() {
         A little letter <em>for you</em>
       </SectionHeading>
       <div className={`letter-envelope ${open ? 'envelope-open' : ''}`}>
-        <div className="envelope-back" />
-        <motion.article
-          className="letter-paper"
-          initial={false}
-          animate={{ y: open ? -104 : 4, rotate: open ? -1 : 0 }}
-          transition={{ type: 'spring', stiffness: 95, damping: 16 }}
-        >
-          <span className="letter-top-script">my dearest Ritika,</span>
-          <span className="letter-date">A LITTLE NOTE FOR YOUR 22ND</span>
-          <div className="letter-content">
-            <p>Dear Ritika,</p>
-            <p>I honestly don’t know how to explain how special you have become to me.</p>
-            <p>It’s funny how we were once almost strangers, and now you’re someone I can’t imagine my everyday life without.</p>
-            <p>From endless conversations and random screenshots to silly jokes and unforgettable memories, every little thing means so much.</p>
-            <p>Thank you for being yourself, for listening, for understanding, and for making ordinary days special.</p>
-            <p>I hope this year brings you everything you’ve ever wished for. You deserve happiness, success, love, adventures and countless beautiful moments.</p>
-            <p>Never stop being the amazing person you are.</p>
-            <p>Happy 22nd Birthday!</p>
-            <p className="letter-signoff">With all my love,<br />Always yours. <span>💜</span></p>
-          </div>
-          <span className="letter-seal">R</span>
-          <span className="letter-bottom-script">always, always ♡</span>
-        </motion.article>
-        <div className="envelope-front"><span className="envelope-monogram">R <i>♡</i></span></div>
+        <div className="envelope-stage">
+          <div className="envelope-back" />
+          <motion.article
+            className="letter-paper"
+            initial={false}
+            animate={{ y: open ? -12 : 16, rotate: open ? -0.6 : 0 }}
+            transition={{ type: 'spring', stiffness: 95, damping: 16 }}
+          >
+            <span className="letter-top-script">my dearest Ritika,</span>
+            <span className="letter-date">A LITTLE NOTE FOR YOUR 22ND</span>
+            <div className="letter-content">
+              <p>Dear Ritika,</p>
+              <p>Isn't it funny? We knew of each other, but never really knew each other. When I joined school in 11th, you were just another familiar face. Little did I know that this face would become such an important part of my life. 🌷</p>
+              <p>We spent almost two years in the same school without really being friends. Then, somewhere around our 12th board exams, we finally started talking. A little late? Maybe. Worth it? Completely. 💜</p>
+              <p>A few conversations turned into daily talks, endless sharing, birthday celebrations and so many little memories. Without even realising it, we went from barely talking to knowing so much about each other.</p>
+              <p>And somewhere along the way, you became the person I could share the smallest things with, talk about absolutely anything with, and trust with the most personal parts of my life. I'm so glad our paths crossed when they did.</p>
+              <p>It's crazy that a friendship which started so close to the end of school didn't end with it. Different routines, different days, but we still find time for each other. I truly cherish that.</p>
+              <p>So here's to you, your 22nd year, and all our conversations still to come.</p>
+              <p>Happy Birthday, my favourite late-but-worth-it friend! 🎂</p>
+              <p className="letter-signoff">With all my love,<br />Always yours 💜</p>
+            </div>
+            <div className="letter-footer">
+              <span className="letter-bottom-script">always, always ♡</span>
+              <span className="letter-seal">R</span>
+            </div>
+          </motion.article>
+          <div className="envelope-front"><span className="envelope-monogram">R <i>♡</i></span></div>
+        </div>
         <button className="envelope-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? 'Tuck this love away' : 'Open your letter'} <ChevronDown size={15} className={open ? 'chevron-up' : ''} />
         </button>
