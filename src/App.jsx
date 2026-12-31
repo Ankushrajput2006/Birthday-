@@ -415,7 +415,7 @@ function Reasons() {
                   whileHover={{ y: -7, rotate: 0, scale: 1.025 }}
                 >
                   <span className="reason-tape" />
-                  <div className="reason-image"><img src={photoPath(index + 1)} alt={`Ritika, reason ${index + 1}`} loading="lazy" /><span className="reason-heart">♡</span></div>
+                  <div className="reason-image"><img src={`/images/reasons/reason-${String(index + 1).padStart(2, '0')}.jpg`} alt={`Ritika, reason ${index + 1}`} loading="lazy" /><span className="reason-heart">♡</span></div>
                   <span className="reason-number">REASON {String(index + 1).padStart(2, '0')}</span>
                   <p>{reason}</p>
                   <Flower className="reason-flower" />
