@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { PageFlip } from 'page-flip';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
@@ -47,64 +48,8 @@ const snapshots = [
   ['a little bit of everything', 'the ones I keep', 'somewhere together', 'our story, ongoing'],
 ];
 
-const magazinePages = [
-  {
-    kicker: 'THE BIRTHDAY ISSUE · 22',
-    title: 'For my favourite person',
-    note: 'A tiny magazine for someone who makes everything feel a little more like home.',
-    image: 3,
-    tag: 'A VERY RITIKA KIND OF DAY',
-  },
-  {
-    kicker: 'YOUR 22ND BIRTHDAY ISSUE',
-    title: 'The day gets to be all yours',
-    note: 'One more trip around the sun, and the world gets to watch you keep becoming yourself. Happy 22nd, bestie.',
-    image: 2,
-    tag: 'A WHOLE DAY FOR YOU',
-  },
-  {
-    kicker: 'CHAPTER ONE',
-    title: 'Once upon a school day…',
-    note: 'Somehow, all those ordinary little school days turned into memories I would keep forever.',
-    image: 5,
-    tag: 'THE BEGINNING OF US',
-  },
-  {
-    kicker: 'LITTLE MOMENTS, KEPT CLOSE',
-    title: 'The snapshots I keep',
-    note: 'A camera roll full of you is one of my favourite little corners of the world.',
-    image: 10,
-    tag: 'MY FAVOURITE PHOTO ROLL',
-  },
-  {
-    kicker: 'THE LITTLE THINGS',
-    title: 'Our very own language',
-    note: 'Endless yapping, screenshots for evidence, and stories with at least twelve side stories.',
-    image: 8,
-    tag: 'NO CONTEXT NEEDED',
-  },
-  {
-    kicker: 'A PAGE JUST FOR YOU',
-    title: 'The magic is in the details',
-    note: 'The way you listen. The way you laugh. The way you make room for all of me.',
-    image: 12,
-    tag: 'THINGS I NEVER WANT TO FORGET',
-  },
-  {
-    kicker: 'A WISH FOR YOUR 22ND',
-    title: 'May this year feel like magic',
-    note: 'May the next chapter bring you belly laughs, brave dreams, soft mornings, and every bit of love you deserve.',
-    image: 15,
-    tag: 'HAPPIEST BIRTHDAY, BESTIE',
-  },
-  {
-    kicker: 'TO BE CONTINUED…',
-    title: 'Here’s to all the nexts',
-    note: 'More adventures, more late-night updates, and a lifetime of reasons to celebrate you.',
-    image: 17,
-    tag: 'MY FAVOURITE STORY',
-  },
-];
+const MAGAZINE_PAGE_COUNT = 12;
+const magazinePagePath = (number) => `/images/magazine/page-${String(number).padStart(2, '0')}.jpg`;
 
 const photoPath = (number) => `/images/photo${number}.jpg`;
 const galleryPhotos = Array.from({ length: 20 }, (_, index) => ({
@@ -269,11 +214,105 @@ function Hero({ onPhotoClick }) {
   );
 }
 
-function Magazine({ onPhotoClick }) {
-  const [page, setPage] = useState(0);
-  const active = magazinePages[page];
+function Magazine() {
+  const flipHostRef = useRef(null);
+  const pageFlipRef = useRef(null);
+  const [currentPage, setCurrentPage] = useState(0);
 
-  const changePage = (direction) => setPage((current) => (current + direction + magazinePages.length) % magazinePages.length);
+  useEffect(() => {
+    const host = flipHostRef.current;
+    if (!host) return undefined;
+
+    host.innerHTML = '';
+    const bookEl = document.createElement('div');
+    const pageEls = [];
+
+    for (let i = 0; i < MAGAZINE_PAGE_COUNT; i += 1) {
+      const pageNumber = i + 1;
+      const isCover = i === 0 || i === MAGAZINE_PAGE_COUNT - 1;
+      const pageEl = document.createElement('div');
+      pageEl.className = `magazine-flip-page${isCover ? ' magazine-flip-cover' : ''}`;
+      pageEl.dataset.density = isCover ? 'hard' : 'soft';
+
+      const img = document.createElement('img');
+      img.src = magazinePagePath(pageNumber);
+      img.alt =
+        pageNumber === 1
+          ? "Ritika's birthday magazine front cover"
+          : pageNumber === MAGAZINE_PAGE_COUNT
+            ? "Ritika's birthday magazine back cover"
+            : `Ritika's birthday magazine page ${pageNumber}`;
+      img.loading = 'eager';
+      img.decoding = 'async';
+      img.draggable = false;
+
+      pageEl.appendChild(img);
+      bookEl.appendChild(pageEl);
+      pageEls.push(pageEl);
+    }
+
+    host.appendChild(bookEl);
+
+    const pageFlip = new PageFlip(bookEl, {
+      width: 500,
+      height: 707,
+      size: 'stretch',
+      minWidth: 280,
+      maxWidth: 500,
+      minHeight: 396,
+      maxHeight: 707,
+      drawShadow: true,
+      maxShadowOpacity: 0.45,
+      flippingTime: 750,
+      showCover: true,
+      usePortrait: true,
+      mobileScrollSupport: true,
+      autoSize: true,
+      showPageCorners: true,
+      swipeDistance: 30,
+    });
+
+    pageFlip.on('flip', (event) => {
+      setCurrentPage(event.data);
+    });
+
+    pageFlip.loadFromHTML(pageEls);
+    pageFlipRef.current = pageFlip;
+    setCurrentPage(0);
+
+    return () => {
+      pageFlipRef.current = null;
+      pageFlip.destroy();
+      host.innerHTML = '';
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const instance = pageFlipRef.current;
+      if (!instance) return;
+      if (event.key === 'ArrowLeft') instance.flipPrev();
+      if (event.key === 'ArrowRight') instance.flipNext();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const isFirstPage = currentPage === 0;
+  const isLastPage = currentPage === MAGAZINE_PAGE_COUNT - 1;
 
   return (
     <section className="magazine-section section-pad" id="magazine">
@@ -287,44 +326,27 @@ function Magazine({ onPhotoClick }) {
           <span>♡♡♡</span>
         </div>
         <div className="magazine-book">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.article
-              className="magazine-page"
-              key={page}
-              initial={{ opacity: 0, rotateY: page > 0 ? 14 : -14, x: page > 0 ? 30 : -30 }}
-              animate={{ opacity: 1, rotateY: 0, x: 0 }}
-              exit={{ opacity: 0, rotateY: page > 0 ? -12 : 12, x: page > 0 ? -26 : 26 }}
-              transition={{ duration: 0.45, ease: [0.2, 0.7, 0.3, 1] }}
-            >
-              <div className="magazine-inner">
-                <div className="magazine-art-area">
-                  <PhotoFrame
-                    photo={photoPath(active.image)}
-                    index={active.image}
-                    caption={active.tag.toLowerCase()}
-                    className="magazine-photo"
-                    onClick={() => onPhotoClick(active.image - 1)}
-                  />
-                  <span className="magazine-photo-sticker">♡</span>
-                  <Flower className="magazine-flower" />
-                </div>
-                <div className="magazine-text-area">
-                  <span className="magazine-kicker">{active.kicker}</span>
-                  <h3>{active.title}</h3>
-                  <p>{active.note}</p>
-                  <span className="script magazine-script">love you most ♡</span>
-                  <span className="magazine-pageno">RITIKA’S MAGAZINE · {String(page + 1).padStart(2, '0')}</span>
-                </div>
-              </div>
-            </motion.article>
-          </AnimatePresence>
+          <div className="magazine-flipbook" ref={flipHostRef} aria-label="Ritika's birthday magazine" />
           <div className="magazine-controls">
-            <button onClick={() => changePage(-1)} aria-label="Previous magazine page"><ArrowLeft size={17} /></button>
-            <div className="page-indicators" aria-label={`Page ${page + 1} of ${magazinePages.length}`}>
-              {magazinePages.map((_, index) => <button key={index} className={index === page ? 'page-dot current' : 'page-dot'} onClick={() => setPage(index)} aria-label={`Go to magazine page ${index + 1}`} />)}
-            </div>
-            <span className="page-count">0{page + 1} <i>/</i> 0{magazinePages.length}</span>
-            <button onClick={() => changePage(1)} aria-label="Next magazine page"><ArrowRight size={17} /></button>
+            <button
+              type="button"
+              onClick={() => pageFlipRef.current?.flipPrev()}
+              disabled={isFirstPage}
+              aria-label="Previous magazine page"
+            >
+              <ArrowLeft size={17} />
+            </button>
+            <span className="page-count" aria-live="polite">
+              Page {currentPage + 1} of {MAGAZINE_PAGE_COUNT}
+            </span>
+            <button
+              type="button"
+              onClick={() => pageFlipRef.current?.flipNext()}
+              disabled={isLastPage}
+              aria-label="Next magazine page"
+            >
+              <ArrowRight size={17} />
+            </button>
           </div>
         </div>
         <div className="magazine-side-note side-note-right">
@@ -559,7 +581,7 @@ function Scrapbook() {
       <Navigation />
       <main>
         <Hero onPhotoClick={handlePhotoClick} />
-        <Magazine onPhotoClick={handlePhotoClick} />
+        <Magazine />
         <Gallery onSelect={handlePhotoClick} />
         <Reasons />
         <Letter />
